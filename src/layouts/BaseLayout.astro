@@ -1,0 +1,155 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogType = 'website',
+} = Astro.props;
+
+const resolvedPath = canonicalPath ?? Astro.url.pathname;
+const canonicalUrl = Astro.site
+  ? new URL(resolvedPath, Astro.site).toString()
+  : resolvedPath;
+
+const pageTitle = title.includes('Manual de IA') ? title : `${title} | Manual de IA`;
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isClases = currentPath === '/clases' || currentPath.startsWith('/clases/');
+const isCreador = currentPath === '/creador-prompts';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="flex min-h-screen flex-col bg-canvas text-ink antialiased">
+    <a
+      href="#contenido-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <header class="border-b border-line bg-canvas/95 backdrop-blur-sm">
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-6">
+        <a
+          href="/"
+          class="font-display text-xl font-semibold tracking-tight text-ink whitespace-nowrap shrink-0 hover:text-accent transition-colors"
+        >
+          Manual de IA
+        </a>
+
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-7 text-sm font-medium">
+          <a
+            href="/"
+            aria-current={currentPath === '/' ? 'page' : undefined}
+            class={`whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-ink hover:underline ${
+              currentPath === '/' ? 'text-ink underline' : 'text-ink-muted'
+            }`}
+          >
+            Inicio
+          </a>
+          <a
+            href="/clases"
+            aria-current={isClases ? 'page' : undefined}
+            class={`whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-ink hover:underline ${
+              isClases ? 'text-ink underline' : 'text-ink-muted'
+            }`}
+          >
+            Clases
+          </a>
+          <a
+            href="/creador-prompts"
+            aria-current={isCreador ? 'page' : undefined}
+            class={`whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-ink hover:underline ${
+              isCreador ? 'text-ink underline' : 'text-ink-muted'
+            }`}
+          >
+            Creador de prompts
+          </a>
+          <a
+            href="/#metodo"
+            class="whitespace-nowrap shrink-0 text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
+          >
+            Método
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-3 shrink-0 sm:gap-4">
+          <a
+            href="/clases"
+            class="md:hidden text-sm font-medium text-ink-secondary whitespace-nowrap shrink-0 hover:text-ink"
+          >
+            Clases
+          </a>
+          <a
+            href="/creador-prompts"
+            class="md:hidden text-sm font-medium text-ink-secondary whitespace-nowrap shrink-0 hover:text-ink"
+          >
+            Creador
+          </a>
+          <a
+            href="/clases/fundamentos-y-limites"
+            class="inline-flex min-h-[40px] items-center justify-center rounded-md bg-ink px-3.5 py-2 text-sm font-medium text-surface whitespace-nowrap shrink-0 transition-colors hover:bg-accent sm:px-4"
+          >
+            <span class="sm:hidden">Empezar</span>
+            <span class="hidden sm:inline">Empezar curso</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido-principal" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-20 border-t border-line bg-canvas">
+      <div class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="font-display text-base font-semibold text-ink">Manual de IA</p>
+          <p class="mt-1 text-sm text-ink-muted">
+            Clases prácticas para trabajar con inteligencia artificial con criterio, verificación y resultados medibles.
+          </p>
+        </div>
+
+        <nav aria-label="Enlaces del pie de página" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-secondary">
+          <a href="/" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Inicio</a>
+          <a href="/clases" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Índice de clases</a>
+          <a href="/creador-prompts" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Creador de prompts</a>
+          <a href="/clases/fundamentos-y-limites" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Clase 01</a>
+          <a href="/clases/privacidad-seguridad-y-coste" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Privacidad y coste</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

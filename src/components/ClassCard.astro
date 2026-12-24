@@ -1,0 +1,72 @@
+---
+interface Props {
+  slug: string;
+  order: number;
+  title: string;
+  duration: string;
+  summary: string;
+  level: 'Inicial' | 'Intermedio' | 'Avanzado';
+  module: string;
+  showModule?: boolean;
+}
+
+const {
+  slug,
+  order,
+  title,
+  duration,
+  summary,
+  level,
+  module,
+  showModule = false,
+} = Astro.props;
+
+const formattedOrder = String(order).padStart(2, '0');
+---
+
+<article
+  class="group border-b border-line py-6 transition-colors first:border-t"
+  data-level={level}
+  data-class-row
+>
+  <a
+    href={`/clases/${slug}`}
+    class="grid grid-cols-1 gap-4 rounded-sm sm:grid-cols-[4rem_1fr_auto] sm:items-start focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+  >
+    <span class="font-mono text-sm font-medium text-ink-muted tabular-nums sm:pt-1">
+      {formattedOrder}
+    </span>
+
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+        {showModule && (
+          <>
+            <span>{module}</span>
+            <span aria-hidden="true">·</span>
+          </>
+        )}
+        <span>{level}</span>
+        <span aria-hidden="true">·</span>
+        <span class="tabular-nums">{duration}</span>
+      </div>
+
+      <h3 class="mt-1.5 font-display text-xl font-semibold leading-snug text-ink transition-colors group-hover:text-accent sm:text-2xl">
+        {title}
+      </h3>
+
+      <p class="mt-2 max-w-[65ch] text-[0.95rem] leading-relaxed text-ink-secondary">
+        {summary}
+      </p>
+    </div>
+
+    <span
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-accent whitespace-nowrap shrink-0 sm:pt-7 transition-transform duration-150 group-hover:translate-x-0.5"
+      aria-hidden="true"
+    >
+      Abrir clase
+      <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  </a>
+</article>

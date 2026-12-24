@@ -1,0 +1,171 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ClassCard from '../../components/ClassCard.astro';
+
+const allClases = await getCollection('clases', ({ data }) => !data.draft);
+const clases = allClases.sort((a, b) => a.data.order - b.data.order);
+
+const levels = ['Todas', 'Inicial', 'Intermedio', 'Avanzado'] as const;
+
+const moduleMap = new Map<string, typeof clases>();
+for (const clase of clases) {
+  const existing = moduleMap.get(clase.data.module) ?? [];
+  existing.push(clase);
+  moduleMap.set(clase.data.module, existing);
+}
+const modules = Array.from(moduleMap.entries());
+
+const totalMinutes = clases.reduce((sum, entry) => {
+  const match = entry.data.duration.match(/\d+/);
+  return sum + (match ? Number(match[0]) : 0);
+}, 0);
+---
+
+<BaseLayout
+  title="Índice de clases"
+  description="Explora todas las clases prácticas sobre uso eficaz de inteligencia artificial agrupadas por módulo y filtrables por nivel."
+  canonicalPath="/clases"
+>
+  <section class="mx-auto max-w-5xl px-6 pt-12 pb-8 sm:pt-16">
+    <nav aria-label="Ruta de navegación" class="text-sm text-ink-muted">
+      <a href="/" class="hover:text-ink hover:underline underline-offset-4">Inicio</a>
+      <span class="mx-2" aria-hidden="true">/</span>
+      <span class="text-ink" aria-current="page">Clases</span>
+    </nav>
+
+    <div class="mt-6 flex flex-col gap-6 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
+        <h1 class="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+          Índice de clases
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-ink-secondary">
+          {clases.length} clases prácticas organizadas en {modules.length} módulos · <span class="tabular-nums">{totalMinutes} min</span> en total. Cada lección incluye un prompt listo para copiar y una lista de verificación.
+        </p>
+      </div>
+
+      <div
+        role="group"
+        aria-label="Filtrar clases por nivel"
+        class="inline-flex flex-wrap items-center gap-1 self-start rounded-lg bg-surface-muted p-1"
+      >
+        {levels.map((level, index) => (
+          <button
+            type="button"
+            data-filter-level={level}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            class={`min-h-[36px] rounded-md px-3.5 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+              index === 0
+                ? 'bg-surface text-ink shadow-xs'
+                : 'text-ink-muted hover:text-ink'
+            }`}
+          >
+            {level}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <p class="sr-only" role="status" aria-live="polite" data-filter-status></p>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-6 pb-16">
+    <div class="space-y-14" data-modules-container>
+      {modules.map(([moduleName, moduleClases]) => (
+        <section data-module-group>
+          <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="font-display text-2xl font-semibold text-ink">
+              {moduleName}
+            </h2>
+            <p class="font-mono text-xs text-ink-muted tabular-nums" data-module-count>
+              {moduleClases.length} {moduleClases.length === 1 ? 'clase' : 'clases'}
+            </p>
+          </div>
+
+          <div>
+            {moduleClases.map((clase) => (
+              <ClassCard
+                slug={clase.id}
+                order={clase.data.order}
+                title={clase.data.title}
+                duration={clase.data.duration}
+                summary={clase.data.summary}
+                level={clase.data.level}
+                module={clase.data.module}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <p
+      class="mt-8 hidden rounded-lg border border-line bg-surface px-6 py-8 text-center text-sm text-ink-secondary"
+      data-empty-state
+    >
+      No hay clases disponibles para el nivel seleccionado.
+    </p>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = Array.from(document.querySelectorAll('[data-filter-level]'));
+    const groups = Array.from(document.querySelectorAll('[data-module-group]'));
+    const statusEl = document.querySelector('[data-filter-status]');
+    const emptyEl = document.querySelector('[data-empty-state]');
+
+    if (!buttons.length || !groups.length) return;
+
+    const applyFilter = (selected) => {
+      let visibleTotal = 0;
+
+      groups.forEach((group) => {
+        const rows = Array.from(group.querySelectorAll('[data-class-row]'));
+        let groupVisible = 0;
+
+        rows.forEach((row) => {
+          const matches = selected === 'Todas' || row.getAttribute('data-level') === selected;
+          row.classList.toggle('hidden', !matches);
+          if (matches) {
+            groupVisible += 1;
+            visibleTotal += 1;
+          }
+        });
+
+        group.classList.toggle('hidden', groupVisible === 0);
+        const countEl = group.querySelector('[data-module-count]');
+        if (countEl) {
+          countEl.textContent = `${groupVisible} ${groupVisible === 1 ? 'clase' : 'clases'}`;
+        }
+      });
+
+      buttons.forEach((btn) => {
+        const active = btn.getAttribute('data-filter-level') === selected;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('bg-surface', active);
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-ink-muted', !active);
+      });
+
+      if (emptyEl) {
+        emptyEl.classList.toggle('hidden', visibleTotal > 0);
+      }
+
+      if (statusEl) {
+        statusEl.textContent =
+          selected === 'Todas'
+            ? `Mostrando todas las clases (${visibleTotal}).`
+            : `Mostrando ${visibleTotal} ${visibleTotal === 1 ? 'clase' : 'clases'} de nivel ${selected}.`;
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const level = btn.getAttribute('data-filter-level') || 'Todas';
+        applyFilter(level);
+      });
+    });
+  })();
+</script>

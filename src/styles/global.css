@@ -1,1 +1,220 @@
 @import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: #fafaf8;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f2f2ee;
+  --color-line: #e4e4de;
+  --color-line-strong: #c9c9c0;
+  --color-ink: #141413;
+  --color-ink-secondary: #43433e;
+  --color-ink-muted: #66665f;
+  --color-accent: #1d4ed8;
+  --color-accent-hover: #1e40af;
+  --color-accent-soft: #eff4ff;
+  --color-success: #166534;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Tipografía editorial para el cuerpo Markdown de cada clase */
+.lesson-prose {
+  font-size: 1.03125rem;
+  line-height: 1.75;
+  color: var(--color-ink-secondary);
+  max-width: 68ch;
+}
+
+.lesson-prose > * + * {
+  margin-top: 1.25rem;
+}
+
+.lesson-prose h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-ink);
+  margin-top: 2.75rem;
+  margin-bottom: 0.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.lesson-prose h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.lesson-prose h3 {
+  font-family: var(--font-sans);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--color-ink);
+  margin-top: 1.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.lesson-prose p {
+  margin-top: 0.85rem;
+}
+
+.lesson-prose strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.lesson-prose ul,
+.lesson-prose ol {
+  padding-left: 1.4rem;
+  margin-top: 0.85rem;
+}
+
+.lesson-prose ul {
+  list-style-type: disc;
+}
+
+.lesson-prose ol {
+  list-style-type: decimal;
+}
+
+.lesson-prose li {
+  margin-top: 0.45rem;
+  padding-left: 0.2rem;
+}
+
+.lesson-prose li::marker {
+  color: var(--color-ink-muted);
+}
+
+.lesson-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: var(--color-surface-muted);
+  color: var(--color-ink);
+  padding: 0.15em 0.4em;
+  border-radius: 0.25rem;
+}
+
+.lesson-prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  padding: 1.15rem 1.25rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  margin-top: 1.25rem;
+}
+
+.lesson-prose pre code {
+  font-family: inherit;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+.lesson-prose blockquote {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  border-top: 1px solid var(--color-line-strong);
+  border-bottom: 1px solid var(--color-line-strong);
+  background-color: var(--color-surface-muted);
+  color: var(--color-ink);
+  font-size: 0.98rem;
+}
+
+.lesson-prose blockquote p {
+  margin-top: 0;
+}
+
+.lesson-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.92rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.lesson-prose thead th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-ink);
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--color-line-strong);
+  background-color: var(--color-surface-muted);
+  white-space: nowrap;
+}
+
+.lesson-prose tbody td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+  color: var(--color-ink-secondary);
+}
+
+.lesson-prose a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lesson-prose a:hover {
+  color: var(--color-accent-hover);
+}

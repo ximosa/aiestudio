@@ -1,16 +1,180 @@
 ---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ClassCard from '../components/ClassCard.astro';
+import heroDesk from '../assets/images/hero_editorial_desk_1798070018608.jpg';
+
+const allClases = await getCollection('clases', ({ data }) => !data.draft);
+const clases = allClases.sort((a, b) => a.data.order - b.data.order);
+
+const totalMinutes = clases.reduce((sum, entry) => {
+  const match = entry.data.duration.match(/\d+/);
+  return sum + (match ? Number(match[0]) : 0);
+}, 0);
+
+const totalModules = new Set(clases.map((entry) => entry.data.module)).size;
+const firstSlug = clases[0]?.id ?? 'fundamentos-y-limites';
+const hoursLabel = totalMinutes >= 60 ? `${(totalMinutes / 60).toFixed(1).replace('.0', '')} h` : `${totalMinutes} min`;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  title="Manual de IA — Clases prácticas para usar inteligencia artificial con eficacia"
+  description="Serie de clases prácticas en español para aprender a usar inteligencia artificial con criterio: límites del modelo, prompts claros, iteración, datos, plantillas y privacidad."
+  canonicalPath="/"
+>
+  <section class="mx-auto max-w-6xl px-6 pt-12 pb-12 sm:pt-16 sm:pb-16">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-stretch lg:gap-12">
+      <div class="flex flex-col justify-center">
+        <p class="text-sm font-medium text-ink-muted">
+          Guía práctica en español · Lectura abierta sin registro
+        </p>
+
+        <h1 class="mt-4 font-display text-[clamp(2.35rem,4.4vw,3.65rem)] font-semibold leading-[1.08] tracking-tight text-ink">
+          Usa inteligencia artificial con criterio y eficacia real
+        </h1>
+
+        <p class="mt-6 max-w-[54ch] text-lg leading-relaxed text-ink-secondary">
+          Seis clases breves y directas para pasar de pruebas improvisadas a un método fiable: entender qué puede inventar un modelo, pedir resultados precisos, depurar errores y proteger tus datos.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a
+            href={`/clases/${firstSlug}`}
+            class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-ink px-6 py-2.5 text-sm font-medium text-surface whitespace-nowrap transition-colors hover:bg-accent"
+          >
+            Empezar por la clase 01
+          </a>
+          <a
+            href="/clases"
+            class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 whitespace-nowrap transition-colors hover:text-accent hover:underline"
+          >
+            Ver índice completo
+            <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <figure class="flex flex-col">
+        <div class="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-line bg-surface-muted lg:aspect-auto lg:h-full lg:min-h-[340px]">
+          <Image
+            src={heroDesk}
+            alt="Mesa de estudio minimalista con cuaderno abierto de esquemas geométricos, pluma estilográfica, papel cuadriculado y prisma de cristal bajo luz natural"
+            class="h-full w-full object-cover"
+            loading="eager"
+            decoding="async"
+            widths={[640, 960, 1280]}
+            sizes="(max-width: 1024px) 100vw, 45vw"
+          />
+        </div>
+        <figcaption class="mt-2.5 text-xs text-ink-muted">
+          Estructura, contexto limpio y verificación humana antes de automatizar.
+        </figcaption>
+      </figure>
+    </div>
+
+    <dl class="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-line py-6 sm:grid-cols-4">
+      <div>
+        <dt class="text-xs text-ink-muted">Clases disponibles</dt>
+        <dd class="mt-1 font-display text-2xl font-semibold text-ink tabular-nums">
+          {clases.length}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs text-ink-muted">Módulos progresivos</dt>
+        <dd class="mt-1 font-display text-2xl font-semibold text-ink tabular-nums">
+          {totalModules}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs text-ink-muted">Duración estimada</dt>
+        <dd class="mt-1 font-display text-2xl font-semibold text-ink tabular-nums">
+          {hoursLabel}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs text-ink-muted">Formato de uso</dt>
+        <dd class="mt-1 font-display text-2xl font-semibold text-ink">
+          Prompts copiables
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="metodo" class="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+    <div class="max-w-2xl">
+      <h2 class="font-display text-3xl font-semibold text-ink sm:text-4xl">
+        Cómo aprovechar estas clases
+      </h2>
+      <p class="mt-3 text-base leading-relaxed text-ink-secondary">
+        Cada lección está diseñada para leerse en menos de media hora y aplicarse ese mismo día sobre un problema real de tu trabajo o estudio.
+      </p>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 gap-8 border-t border-line pt-8 md:grid-cols-3 md:gap-10">
+      <div>
+        <p class="font-mono text-xs font-medium text-accent tabular-nums">01</p>
+        <h3 class="mt-2 font-sans text-lg font-semibold text-ink">Comprende el límite</h3>
+        <p class="mt-2 text-[0.95rem] leading-relaxed text-ink-secondary">
+          Cada clase empieza por el fallo más habitual para que sepas qué delegar y qué comprobar antes de confiar en una salida.
+        </p>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs font-medium text-accent tabular-nums">02</p>
+        <h3 class="mt-2 font-sans text-lg font-semibold text-ink">Copia y adapta el prompt</h3>
+        <p class="mt-2 text-[0.95rem] leading-relaxed text-ink-secondary">
+          Sustituye los corchetes por tus propias notas o tablas. No necesitas memorizar fórmulas mágicas ni instalar nada.
+        </p>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs font-medium text-accent tabular-nums">03</p>
+        <h3 class="mt-2 font-sans text-lg font-semibold text-ink">Cierra con la lista de control</h3>
+        <p class="mt-2 text-[0.95rem] leading-relaxed text-ink-secondary">
+          Verifica los cuatro puntos clave antes de enviar un documento, tomar una decisión o reutilizar una plantilla con tu equipo.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 class="font-display text-3xl font-semibold text-ink sm:text-4xl">
+          Temario completo
+        </h2>
+        <p class="mt-2 text-base text-ink-secondary">
+          Ordenado de menor a mayor complejidad operativa. Puedes recorrerlo en secuencia o ir directo al bloque que necesites.
+        </p>
+      </div>
+
+      <a
+        href="/clases"
+        class="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 whitespace-nowrap shrink-0 hover:underline"
+      >
+        Filtrar por nivel y módulo
+        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+
+    <div class="mt-8">
+      {clases.map((clase) => (
+        <ClassCard
+          slug={clase.id}
+          order={clase.data.order}
+          title={clase.data.title}
+          duration={clase.data.duration}
+          summary={clase.data.summary}
+          level={clase.data.level}
+          module={clase.data.module}
+          showModule={true}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

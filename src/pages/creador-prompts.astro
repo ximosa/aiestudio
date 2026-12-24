@@ -1,0 +1,540 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const quickExamples = [
+  {
+    label: 'Resumir informe',
+    goal: 'Necesito resumir un informe trimestral largo de operaciones para dirección, destacando riesgos, desviaciones de presupuesto y decisiones que requieren aprobación esta semana.',
+    context: 'Audiencia no técnica con 3 minutos para leer el resumen antes de una reunión.',
+    format: 'Lista estructurada',
+    tone: 'Ejecutivo breve',
+  },
+  {
+    label: 'Correo a cliente',
+    goal: 'Escribir un correo a un cliente habitual explicando un retraso de tres días en la entrega y proponiendo una solución concreta con fechas.',
+    context: 'Cliente de largo plazo; queremos sonar transparentes y confiables sin excusas largas.',
+    format: 'Correo o mensaje',
+    tone: 'Directo y profesional',
+  },
+  {
+    label: 'Limpiar datos CSV',
+    goal: 'Normalizar una tabla CSV exportada de ventas: unificar fechas, detectar filas duplicadas o vacías y señalar errores antes de pasar los datos a una hoja de cálculo.',
+    context: 'Hay unos 150 registros con nombres de categoría escritos de distintas formas.',
+    format: 'Tabla comparativa',
+    tone: 'Técnico preciso',
+  },
+  {
+    label: 'Depurar un error',
+    goal: 'Ayudarme a encontrar la causa raíz de un error en una función JavaScript que devuelve undefined al procesar arrays vacíos y proponer una corrección mínima con una prueba.',
+    context: 'Quiero entender qué falla antes de aplicar cambios en el proyecto.',
+    format: 'Paso a paso',
+    tone: 'Claro y didáctico',
+  },
+  {
+    label: 'Agente de código',
+    goal: 'Implementar un filtro de búsqueda por texto en la lista de productos de mi app web sin romper la paginación existente, añadiendo pruebas unitarias y validando el build.',
+    context: 'Proyecto TypeScript con componentes modulares. No añadir nuevas dependencias ni modificar estilos globales.',
+    format: 'Código para agente IA',
+    tone: 'Técnico preciso',
+  },
+];
+
+const formatOptions = [
+  'Automático (el más útil)',
+  'Lista estructurada',
+  'Tabla comparativa',
+  'Paso a paso',
+  'Correo o mensaje',
+  'Código o script',
+  'Código para agente IA',
+  'JSON / esquema',
+];
+
+const toneOptions = [
+  'Directo y profesional',
+  'Claro y didáctico',
+  'Ejecutivo breve',
+  'Técnico preciso',
+  'Cercano y sereno',
+];
+---
+
+<BaseLayout
+  title="Creador de prompts"
+  description="Describe lo que necesitas hacer y genera un prompt estructurado, verificable y listo para copiar aplicando los principios del Manual de IA."
+  canonicalPath="/creador-prompts"
+>
+  <section class="mx-auto max-w-6xl px-6 pt-12 pb-16 sm:pt-16">
+    <nav aria-label="Ruta de navegación" class="text-sm text-ink-muted">
+      <a href="/" class="hover:text-ink hover:underline underline-offset-4">Inicio</a>
+      <span class="mx-2" aria-hidden="true">/</span>
+      <span class="text-ink" aria-current="page">Creador de prompts</span>
+    </nav>
+
+    <header class="mt-6 max-w-3xl border-b border-line pb-8">
+      <p class="text-sm text-ink-muted">
+        Herramienta práctica · Estructura basada en las 6 clases del curso
+      </p>
+      <h1 class="mt-3 font-display text-[clamp(2.1rem,3.8vw,3.1rem)] font-semibold leading-[1.1] tracking-tight text-ink">
+        Creador de prompts
+      </h1>
+      <p class="mt-4 max-w-[62ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
+        Cuéntame en lenguaje normal qué necesitas conseguir y el asistente redactará un prompt preciso con rol, contexto, formato exacto, restricciones verificables y un prompt de seguimiento para iterar.
+      </p>
+    </header>
+
+    <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-12">
+      <div class="space-y-6">
+        <div>
+          <p class="text-xs font-semibold text-ink-muted">Ejemplos rápidos para probar</p>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {quickExamples.map((example) => (
+              <button
+                type="button"
+                data-example-goal={example.goal}
+                data-example-context={example.context}
+                data-example-format={example.format}
+                data-example-tone={example.tone}
+                class="min-h-[36px] rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary whitespace-nowrap transition-colors hover:border-line-strong hover:text-ink"
+              >
+                {example.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <form id="prompt-form" class="space-y-5 rounded-lg border border-line bg-surface p-5 sm:p-6" novalidate>
+          <div>
+            <label for="goal-input" class="block text-sm font-semibold text-ink">
+              ¿Qué quieres conseguir?
+            </label>
+            <p class="mt-1 text-xs text-ink-muted">
+              No hace falta escribirlo perfecto: describe la tarea tal como se la contarías a un compañero.
+            </p>
+            <textarea
+              id="goal-input"
+              name="goal"
+              rows="5"
+              required
+              maxlength="3000"
+              placeholder="Ej.: Quiero preparar una tabla comparativa con los pros, contras y costes ocultos de tres proveedores de correo para mi equipo de 10 personas..."
+              class="mt-2.5 w-full rounded-md border border-line-strong bg-canvas px-3.5 py-2.5 text-[0.95rem] leading-relaxed text-ink placeholder:text-ink-muted/75 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="context-input" class="block text-sm font-semibold text-ink">
+              Contexto, audiencia o límites <span class="font-normal text-ink-muted">(opcional)</span>
+            </label>
+            <textarea
+              id="context-input"
+              name="context"
+              rows="2"
+              maxlength="2000"
+              placeholder="Ej.: Lectores sin perfil técnico, máximo 200 palabras, evitar anglicismos..."
+              class="mt-2 w-full rounded-md border border-line-strong bg-canvas px-3.5 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-muted/75 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
+            ></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="format-select" class="block text-sm font-semibold text-ink">
+                Formato de salida
+              </label>
+              <select
+                id="format-select"
+                name="outputFormat"
+                class="mt-2 min-h-[42px] w-full rounded-md border border-line-strong bg-canvas px-3 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
+              >
+                {formatOptions.map((option) => (
+                  <option value={option}>{option}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label for="tone-select" class="block text-sm font-semibold text-ink">
+                Tono
+              </label>
+              <select
+                id="tone-select"
+                name="tone"
+                class="mt-2 min-h-[42px] w-full rounded-md border border-line-strong bg-canvas px-3 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
+              >
+                {toneOptions.map((option) => (
+                  <option value={option}>{option}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-3 border-t border-line pt-4">
+            <label class="flex cursor-pointer items-start gap-3">
+              <input
+                id="verification-check"
+                type="checkbox"
+                checked
+                class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong accent-accent"
+              />
+              <span class="text-sm leading-snug text-ink-secondary">
+                Añadir control anti-alucinación (pedir abstención si faltan datos).
+              </span>
+            </label>
+
+            <label class="flex cursor-pointer items-start gap-3">
+              <input
+                id="example-check"
+                type="checkbox"
+                class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong accent-accent"
+              />
+              <span class="text-sm leading-snug text-ink-secondary">
+                Reservar un hueco para incluir un ejemplo propio (few-shot).
+              </span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              id="generate-btn"
+              type="submit"
+              class="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md bg-ink px-5 py-2.5 text-sm font-medium text-surface whitespace-nowrap transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
+            >
+              Generar prompt
+            </button>
+            <button
+              id="clear-btn"
+              type="button"
+              class="inline-flex min-h-[44px] items-center justify-center rounded-md px-3 py-2 text-sm font-medium text-ink-muted whitespace-nowrap transition-colors hover:text-ink"
+            >
+              Limpiar
+            </button>
+          </div>
+
+          <p class="text-xs leading-relaxed text-ink-muted">
+            Evita pegar contraseñas, datos personales o información confidencial antes de enviar tu descripción.
+          </p>
+        </form>
+      </div>
+
+      <section aria-live="polite" class="min-w-0">
+        <div
+          id="state-empty"
+          class="rounded-lg border border-dashed border-line-strong bg-surface/60 p-8 sm:p-10"
+        >
+          <p class="font-display text-2xl font-semibold text-ink">
+            Tu prompt estructurado aparecerá aquí
+          </p>
+          <p class="mt-3 max-w-[54ch] text-sm leading-relaxed text-ink-secondary">
+            Cada propuesta incluye cuatro elementos listos para aplicar:
+          </p>
+          <ol class="mt-5 space-y-2.5 text-sm text-ink-secondary">
+            <li class="flex items-baseline gap-2.5">
+              <span class="font-mono text-xs text-accent tabular-nums">01</span>
+              <span>Un prompt completo con rol, contexto, formato y restricciones.</span>
+            </li>
+            <li class="flex items-baseline gap-2.5">
+              <span class="font-mono text-xs text-accent tabular-nums">02</span>
+              <span>Las variables que conviene rellenar antes de enviarlo.</span>
+            </li>
+            <li class="flex items-baseline gap-2.5">
+              <span class="font-mono text-xs text-accent tabular-nums">03</span>
+              <span>Qué mejoras clave incorpora y qué revisar en la salida.</span>
+            </li>
+            <li class="flex items-baseline gap-2.5">
+              <span class="font-mono text-xs text-accent tabular-nums">04</span>
+              <span>Un prompt breve de seguimiento para iterar sin empezar de cero.</span>
+            </li>
+          </ol>
+        </div>
+
+        <div
+          id="state-loading"
+          class="hidden rounded-lg border border-line bg-surface p-8 sm:p-10"
+        >
+          <p class="font-display text-2xl font-semibold text-ink">
+            Diseñando tu prompt…
+          </p>
+          <p class="mt-2 text-sm text-ink-secondary">
+            Estructurando rol, formato de salida, restricciones y controles de verificación.
+          </p>
+          <div class="mt-6 space-y-3" aria-hidden="true">
+            <div class="h-3.5 w-3/4 rounded bg-surface-muted animate-pulse"></div>
+            <div class="h-3.5 w-full rounded bg-surface-muted animate-pulse"></div>
+            <div class="h-3.5 w-5/6 rounded bg-surface-muted animate-pulse"></div>
+            <div class="h-3.5 w-2/3 rounded bg-surface-muted animate-pulse"></div>
+          </div>
+        </div>
+
+        <div
+          id="state-error"
+          role="alert"
+          class="hidden rounded-lg border border-line-strong bg-surface p-6 sm:p-8"
+        >
+          <p class="text-sm font-semibold text-ink">No se pudo generar el prompt</p>
+          <p id="error-message" class="mt-2 text-sm leading-relaxed text-ink-secondary"></p>
+        </div>
+
+        <div id="state-result" class="hidden space-y-6">
+          <div class="overflow-hidden rounded-lg border border-line bg-surface">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-muted px-4 py-3 sm:px-5">
+              <h2 id="result-title" class="font-sans text-sm font-semibold text-ink">
+                Prompt optimizado
+              </h2>
+              <button
+                id="copy-main-btn"
+                type="button"
+                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink whitespace-nowrap shrink-0 transition-colors hover:border-ink hover:bg-surface-muted"
+              >
+                <span id="copy-main-label">Copiar prompt</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto p-4 sm:p-6">
+              <pre class="m-0 font-mono text-[0.875rem] leading-7 text-ink whitespace-pre-wrap break-words"><code id="result-prompt"></code></pre>
+            </div>
+          </div>
+
+          <div id="variables-section" class="hidden rounded-lg border border-line bg-surface p-5 sm:p-6">
+            <h3 class="font-sans text-sm font-semibold text-ink">Variables para completar</h3>
+            <ul id="result-variables" class="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-secondary"></ul>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div class="rounded-lg border border-line bg-surface p-5">
+              <h3 class="font-sans text-sm font-semibold text-ink">Por qué funciona mejor</h3>
+              <ul id="result-improvements" class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-secondary"></ul>
+            </div>
+
+            <div class="rounded-lg border border-line bg-surface p-5">
+              <h3 class="font-sans text-sm font-semibold text-ink">Qué verificar al recibir respuesta</h3>
+              <ul id="result-checklist" class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-secondary"></ul>
+            </div>
+          </div>
+
+          <div id="followup-section" class="hidden overflow-hidden rounded-lg border border-line bg-surface">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-muted px-4 py-3 sm:px-5">
+              <h3 class="font-sans text-sm font-semibold text-ink">Prompt de seguimiento para iterar</h3>
+              <button
+                id="copy-followup-btn"
+                type="button"
+                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-1 text-xs font-medium text-ink whitespace-nowrap shrink-0 transition-colors hover:border-ink hover:bg-surface-muted"
+              >
+                <span id="copy-followup-label">Copiar</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto p-4 sm:p-5">
+              <pre class="m-0 font-mono text-[0.84rem] leading-6 text-ink whitespace-pre-wrap break-words"><code id="result-followup"></code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const form = document.getElementById('prompt-form');
+    const goalInput = document.getElementById('goal-input');
+    const contextInput = document.getElementById('context-input');
+    const formatSelect = document.getElementById('format-select');
+    const toneSelect = document.getElementById('tone-select');
+    const verificationCheck = document.getElementById('verification-check');
+    const exampleCheck = document.getElementById('example-check');
+    const generateBtn = document.getElementById('generate-btn');
+    const clearBtn = document.getElementById('clear-btn');
+
+    const stateEmpty = document.getElementById('state-empty');
+    const stateLoading = document.getElementById('state-loading');
+    const stateError = document.getElementById('state-error');
+    const stateResult = document.getElementById('state-result');
+    const errorMessage = document.getElementById('error-message');
+
+    const resultTitle = document.getElementById('result-title');
+    const resultPrompt = document.getElementById('result-prompt');
+    const variablesSection = document.getElementById('variables-section');
+    const resultVariables = document.getElementById('result-variables');
+    const resultImprovements = document.getElementById('result-improvements');
+    const resultChecklist = document.getElementById('result-checklist');
+    const followupSection = document.getElementById('followup-section');
+    const resultFollowup = document.getElementById('result-followup');
+
+    const copyMainBtn = document.getElementById('copy-main-btn');
+    const copyMainLabel = document.getElementById('copy-main-label');
+    const copyFollowupBtn = document.getElementById('copy-followup-btn');
+    const copyFollowupLabel = document.getElementById('copy-followup-label');
+
+    if (!form || !goalInput || !generateBtn) return;
+
+    const showState = (name) => {
+      stateEmpty?.classList.toggle('hidden', name !== 'empty');
+      stateLoading?.classList.toggle('hidden', name !== 'loading');
+      stateError?.classList.toggle('hidden', name !== 'error');
+      stateResult?.classList.toggle('hidden', name !== 'result');
+    };
+
+    const fillList = (container, items) => {
+      if (!container) return;
+      container.replaceChildren();
+      items.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        container.appendChild(li);
+      });
+    };
+
+    const copyText = async (text, labelEl, defaultLabel) => {
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch {
+        ok = false;
+      }
+
+      if (!ok) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        document.body.removeChild(area);
+      }
+
+      if (labelEl) {
+        labelEl.textContent = ok ? 'Copiado' : 'Selecciona y copia';
+        window.setTimeout(() => {
+          labelEl.textContent = defaultLabel;
+        }, 2000);
+      }
+    };
+
+    document.querySelectorAll('[data-example-goal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        goalInput.value = btn.getAttribute('data-example-goal') || '';
+        if (contextInput) {
+          contextInput.value = btn.getAttribute('data-example-context') || '';
+        }
+        if (formatSelect) {
+          formatSelect.value = btn.getAttribute('data-example-format') || 'Automático (el más útil)';
+        }
+        if (toneSelect) {
+          toneSelect.value = btn.getAttribute('data-example-tone') || 'Directo y profesional';
+        }
+        goalInput.focus();
+      });
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        goalInput.value = '';
+        if (contextInput) contextInput.value = '';
+        if (formatSelect) formatSelect.selectedIndex = 0;
+        if (toneSelect) toneSelect.selectedIndex = 0;
+        if (verificationCheck) verificationCheck.checked = true;
+        if (exampleCheck) exampleCheck.checked = false;
+        showState('empty');
+        goalInput.focus();
+      });
+    }
+
+    if (copyMainBtn) {
+      copyMainBtn.addEventListener('click', () => {
+        const text = resultPrompt?.textContent || '';
+        if (text) copyText(text, copyMainLabel, 'Copiar prompt');
+      });
+    }
+
+    if (copyFollowupBtn) {
+      copyFollowupBtn.addEventListener('click', () => {
+        const text = resultFollowup?.textContent || '';
+        if (text) copyText(text, copyFollowupLabel, 'Copiar');
+      });
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const goal = goalInput.value.trim();
+
+      if (goal.length < 6) {
+        if (errorMessage) {
+          errorMessage.textContent =
+            'Describe con un poco más de detalle lo que quieres conseguir (mínimo 6 caracteres).';
+        }
+        showState('error');
+        goalInput.focus();
+        return;
+      }
+
+      generateBtn.setAttribute('disabled', 'true');
+      generateBtn.textContent = 'Diseñando prompt…';
+      showState('loading');
+
+      try {
+        const response = await fetch('/api/generar-prompt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            goal,
+            context: contextInput?.value.trim() || '',
+            outputFormat: formatSelect?.value || 'Automático (el más útil)',
+            tone: toneSelect?.value || 'Directo y profesional',
+            includeVerification: Boolean(verificationCheck?.checked),
+            includeExample: Boolean(exampleCheck?.checked),
+          }),
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data || !data.prompt) {
+          if (errorMessage) {
+            errorMessage.textContent =
+              data?.error || 'No se pudo generar el prompt en este momento. Inténtalo de nuevo.';
+          }
+          showState('error');
+          return;
+        }
+
+        if (resultTitle) resultTitle.textContent = data.title || 'Prompt optimizado';
+        if (resultPrompt) resultPrompt.textContent = data.prompt;
+
+        const vars = Array.isArray(data.variables) ? data.variables : [];
+        if (variablesSection && vars.length > 0) {
+          fillList(resultVariables, vars);
+          variablesSection.classList.remove('hidden');
+        } else {
+          variablesSection?.classList.add('hidden');
+        }
+
+        fillList(resultImprovements, Array.isArray(data.improvements) ? data.improvements : []);
+        fillList(resultChecklist, Array.isArray(data.checklist) ? data.checklist : []);
+
+        if (followupSection && data.followUpPrompt) {
+          if (resultFollowup) resultFollowup.textContent = data.followUpPrompt;
+          followupSection.classList.remove('hidden');
+        } else {
+          followupSection?.classList.add('hidden');
+        }
+
+        showState('result');
+      } catch {
+        if (errorMessage) {
+          errorMessage.textContent =
+            'Error de conexión al llamar al servidor. Comprueba tu red e inténtalo de nuevo.';
+        }
+        showState('error');
+      } finally {
+        generateBtn.removeAttribute('disabled');
+        generateBtn.textContent = 'Generar prompt';
+      }
+    });
+  })();
+</script>
