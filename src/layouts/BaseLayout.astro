@@ -24,6 +24,7 @@ const pageTitle = title.includes('Manual de IA') ? title : `${title} | Manual de
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isClases = currentPath === '/clases' || currentPath.startsWith('/clases/');
 const isCreador = currentPath === '/creador-prompts';
+const isGlosario = currentPath === '/glosario';
 ---
 
 <!doctype html>
@@ -98,10 +99,13 @@ const isCreador = currentPath === '/creador-prompts';
             Creador de prompts
           </a>
           <a
-            href="/#metodo"
-            class="whitespace-nowrap shrink-0 text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
+            href="/glosario"
+            aria-current={isGlosario ? 'page' : undefined}
+            class={`whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-ink hover:underline ${
+              isGlosario ? 'text-ink underline' : 'text-ink-muted'
+            }`}
           >
-            Método
+            Glosario
           </a>
         </nav>
 
@@ -145,9 +149,9 @@ const isCreador = currentPath === '/creador-prompts';
         <nav aria-label="Enlaces del pie de página" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-secondary">
           <a href="/" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Inicio</a>
           <a href="/clases" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Índice de clases</a>
+          <a href="/glosario" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Glosario</a>
           <a href="/creador-prompts" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Creador de prompts</a>
           <a href="/clases/fundamentos-y-limites" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Clase 01</a>
-          <a href="/clases/privacidad-seguridad-y-coste" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Privacidad y coste</a>
         </nav>
       </div>
     </footer>

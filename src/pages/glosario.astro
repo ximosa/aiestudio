@@ -1,0 +1,293 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface GlossaryTerm {
+  term: string;
+  short: string;
+  definition: string;
+  lessonSlug?: string;
+  lessonLabel?: string;
+}
+
+const terms: GlossaryTerm[] = [
+  {
+    term: 'Agente IA',
+    short: 'Ejecución con herramientas',
+    definition:
+      'Sistema que combina un modelo de lenguaje con herramientas (leer archivos, editar código, buscar, ejecutar comandos) para completar una tarea en varios pasos con autonomía acotada.',
+    lessonSlug: 'agentes-ia-de-programacion',
+    lessonLabel: 'Clase 07',
+  },
+  {
+    term: 'Alucinación',
+    short: 'Dato inventado plausible',
+    definition:
+      'Afirmación, cifra, enlace o cita que el modelo redacta con tono seguro pero que no existe o contradice la fuente real.',
+    lessonSlug: 'fundamentos-y-limites',
+    lessonLabel: 'Clase 01',
+  },
+  {
+    term: 'API key',
+    short: 'Credencial de acceso',
+    definition:
+      'Clave privada que autoriza a un servidor a llamar a un modelo de pago o cuota propia. Debe guardarse siempre en secretos de servidor, nunca en el navegador ni en Git.',
+    lessonSlug: 'automatizacion-y-herramientas',
+    lessonLabel: 'Clase 11',
+  },
+  {
+    term: 'Cadena (workflow)',
+    short: 'Secuencia fija de pasos',
+    definition:
+      'Flujo predecible que divide un problema en etapas ordenadas (por ejemplo: extraer, validar en código y redactar) en lugar de resolver todo en un único prompt.',
+    lessonSlug: 'flujos-cadenas-y-agentes',
+    lessonLabel: 'Clase 17',
+  },
+  {
+    term: 'Contexto (ventana de contexto)',
+    short: 'Memoria activa del turno',
+    definition:
+      'Cantidad máxima de texto, archivos e historial que un modelo puede leer y considerar a la vez al generar una respuesta.',
+    lessonSlug: 'ingenieria-de-contexto',
+    lessonLabel: 'Clase 14',
+  },
+  {
+    term: 'Cuantización',
+    short: 'Compresión de modelos',
+    definition:
+      'Técnica que reduce la precisión numérica de los pesos de un modelo (por ejemplo, de 16 bits a 4 u 8 bits) para que quepa en menos memoria VRAM o RAM a cambio de una pequeña pérdida de calidad.',
+    lessonSlug: 'ia-local-en-tu-equipo',
+    lessonLabel: 'Clase 13',
+  },
+  {
+    term: 'Embedding',
+    short: 'Vector semántico',
+    definition:
+      'Representación numérica del significado de un texto que permite buscar fragmentos parecidos aunque no compartan exactamente las mismas palabras.',
+    lessonSlug: 'rag-y-bases-de-conocimiento',
+    lessonLabel: 'Clase 15',
+  },
+  {
+    term: 'Evaluación (mini-eval)',
+    short: 'Pruebas con casos reales',
+    definition:
+      'Comparación objetiva de dos prompts o dos modelos usando el mismo conjunto de 5 a 10 entradas reales (incluidos casos borde) y criterios de éxito definidos.',
+    lessonSlug: 'evaluacion-de-prompts',
+    lessonLabel: 'Clase 10',
+  },
+  {
+    term: 'Few-shot (ejemplo guía)',
+    short: 'Aprender por muestra',
+    definition:
+      'Incluir uno o dos ejemplos breves del resultado esperado dentro del prompt para fijar tono, formato o estructura con mucha mayor precisión que con adjetivos.',
+    lessonSlug: 'anatomia-de-un-buen-prompt',
+    lessonLabel: 'Clase 02',
+  },
+  {
+    term: 'Humano en el bucle',
+    short: 'Supervisión obligatoria',
+    definition:
+      'Práctica de exigir confirmación humana antes de ejecutar acciones irreversibles o de alto impacto (enviar correos a clientes, publicar código o borrar datos).',
+    lessonSlug: 'adopcion-y-gobernanza-en-equipos',
+    lessonLabel: 'Clase 19',
+  },
+  {
+    term: 'Inyección de instrucciones',
+    short: 'Prompt injection',
+    definition:
+      'Riesgo de seguridad en el que un documento, correo o web externa esconde órdenes para intentar manipular el comportamiento del modelo.',
+    lessonSlug: 'privacidad-seguridad-y-coste',
+    lessonLabel: 'Clase 06',
+  },
+  {
+    term: 'Latencia',
+    short: 'Tiempo de respuesta',
+    definition:
+      'Tiempo que tarda el modelo desde que recibe la petición hasta que entrega la salida; suele aumentar con prompts largos y modelos de razonamiento profundo.',
+    lessonSlug: 'privacidad-seguridad-y-coste',
+    lessonLabel: 'Clase 06',
+  },
+  {
+    term: 'MCP',
+    short: 'Protocolo de conexión',
+    definition:
+      'Model Context Protocol: estándar abierto para conectar modelos y agentes con herramientas, fuentes de datos y servicios externos de forma uniforme.',
+    lessonSlug: 'automatizacion-y-herramientas',
+    lessonLabel: 'Clase 11',
+  },
+  {
+    term: 'Multimodal',
+    short: 'Varios tipos de entrada',
+    definition:
+      'Capacidad de un modelo para procesar o generar no solo texto, sino también imágenes, capturas de pantalla, audio, vídeo o documentos PDF.',
+    lessonSlug: 'trabajo-multimodal',
+    lessonLabel: 'Clase 09',
+  },
+  {
+    term: 'RAG',
+    short: 'Recuperación de fuentes',
+    definition:
+      'Retrieval-Augmented Generation: técnica que busca primero los fragmentos relevantes de tus propios documentos y los entrega al modelo para responder con citas fieles.',
+    lessonSlug: 'rag-y-bases-de-conocimiento',
+    lessonLabel: 'Clase 15',
+  },
+  {
+    term: 'Salida estructurada',
+    short: 'Contrato JSON',
+    definition:
+      'Configuración que obliga al modelo a responder siguiendo un esquema estricto (por ejemplo JSON con tipos y enumeraciones cerradas) apto para software y automatizaciones.',
+    lessonSlug: 'salidas-estructuradas-json',
+    lessonLabel: 'Clase 16',
+  },
+  {
+    term: 'Temperatura',
+    short: 'Grado de variación',
+    definition:
+      'Parámetro disponible en algunos modelos que controla si la respuesta es más determinista y conservadora (valores bajos) o más variada y creativa (valores altos).',
+    lessonSlug: 'ia-local-en-tu-equipo',
+    lessonLabel: 'Clase 13',
+  },
+  {
+    term: 'Caché de prompts',
+    short: 'Reutilización de contexto',
+    definition:
+      'Mecanismo que guarda temporalmente un bloque grande de instrucciones o documentos repetidos para no volver a procesarlo ni pagarlo completo en cada llamada.',
+    lessonSlug: 'observabilidad-y-mantenimiento',
+    lessonLabel: 'Clase 22',
+  },
+  {
+    term: 'Fine-tuning (ajuste fino)',
+    short: 'Entrenamiento adicional',
+    definition:
+      'Proceso de entrenar un modelo base con cientos o miles de ejemplos propios para fijar un estilo, clasificación o formato estable a gran volumen.',
+    lessonSlug: 'prompting-rag-o-fine-tuning',
+    lessonLabel: 'Clase 20',
+  },
+  {
+    term: 'Rate limit',
+    short: 'Límite de tasa',
+    definition:
+      'Tope máximo de peticiones o tokens permitidos por minuto o día (error HTTP 429). Sirve para proteger estabilidad y controlar el gasto en producción.',
+    lessonSlug: 'observabilidad-y-mantenimiento',
+    lessonLabel: 'Clase 22',
+  },
+  {
+    term: 'Token',
+    short: 'Unidad de texto y coste',
+    definition:
+      'Fragmento de palabra (aproximadamente 3–4 caracteres en inglés o algo menos en español) que usan los modelos para medir entrada, salida, ventana de contexto y facturación.',
+    lessonSlug: 'privacidad-seguridad-y-coste',
+    lessonLabel: 'Clase 06',
+  },
+];
+
+const sortedTerms = [...terms].sort((a, b) => a.term.localeCompare(b.term, 'es'));
+---
+
+<BaseLayout
+  title="Glosario rápido de IA"
+  description="Referencia rápida en español con los conceptos esenciales de inteligencia artificial práctica: tokens, contexto, RAG, MCP, cuantización, salidas estructuradas y más."
+  canonicalPath="/glosario"
+>
+  <section class="mx-auto max-w-5xl px-6 pt-12 pb-16 sm:pt-16">
+    <nav aria-label="Ruta de navegación" class="text-sm text-ink-muted">
+      <a href="/" class="hover:text-ink hover:underline underline-offset-4">Inicio</a>
+      <span class="mx-2" aria-hidden="true">/</span>
+      <span class="text-ink" aria-current="page">Glosario</span>
+    </nav>
+
+    <header class="mt-6 flex flex-col gap-6 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
+        <h1 class="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+          Glosario rápido
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-ink-secondary">
+          {sortedTerms.length} términos esenciales explicados sin jerga innecesaria, con enlace directo a la clase donde se aplican.
+        </p>
+      </div>
+
+      <div class="w-full lg:w-80">
+        <label for="glossary-search" class="sr-only">Buscar término en el glosario</label>
+        <input
+          id="glossary-search"
+          type="search"
+          placeholder="Filtrar término (ej. RAG, token, JSON)..."
+          autocomplete="off"
+          class="min-h-[42px] w-full rounded-md border border-line-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+        />
+      </div>
+    </header>
+
+    <p class="sr-only" role="status" aria-live="polite" id="glossary-status"></p>
+
+    <dl class="mt-4 divide-y divide-line border-b border-line" id="glossary-list">
+      {sortedTerms.map((item) => (
+        <div
+          class="grid grid-cols-1 gap-2 py-6 sm:grid-cols-[15rem_1fr] sm:gap-8"
+          data-glossary-item
+          data-search-text={`${item.term} ${item.short} ${item.definition}`.toLowerCase()}
+        >
+          <dt>
+            <span class="font-display text-xl font-semibold text-ink">{item.term}</span>
+            <span class="mt-1 block text-xs text-ink-muted">{item.short}</span>
+          </dt>
+          <dd class="text-[0.96rem] leading-relaxed text-ink-secondary">
+            <p class="max-w-[65ch]">{item.definition}</p>
+            {item.lessonSlug && item.lessonLabel && (
+              <a
+                href={`/clases/${item.lessonSlug}`}
+                class="mt-2.5 inline-flex items-center gap-1 text-sm font-medium text-accent underline-offset-4 hover:underline"
+              >
+                Ver en {item.lessonLabel}
+                <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+
+    <p
+      id="glossary-empty"
+      class="mt-8 hidden rounded-lg border border-line bg-surface px-6 py-8 text-center text-sm text-ink-secondary"
+    >
+      No se encontraron términos que coincidan con tu búsqueda.
+    </p>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const input = document.getElementById('glossary-search');
+    const items = Array.from(document.querySelectorAll('[data-glossary-item]'));
+    const emptyEl = document.getElementById('glossary-empty');
+    const statusEl = document.getElementById('glossary-status');
+    if (!input || !items.length) return;
+
+    const normalize = (str) =>
+      str
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+    input.addEventListener('input', () => {
+      const query = normalize(input.value.trim());
+      let visible = 0;
+
+      items.forEach((el) => {
+        const text = normalize(el.getAttribute('data-search-text') || '');
+        const match = !query || text.includes(query);
+        el.classList.toggle('hidden', !match);
+        if (match) visible += 1;
+      });
+
+      emptyEl?.classList.toggle('hidden', visible > 0);
+      if (statusEl) {
+        statusEl.textContent = query
+          ? `${visible} ${visible === 1 ? 'término encontrado' : 'términos encontrados'}.`
+          : `Mostrando todos los términos (${visible}).`;
+      }
+    });
+  })();
+</script>

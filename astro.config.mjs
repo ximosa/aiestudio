@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 
 // Configura tu dominio final en SITE_URL o edita esta línea antes de desplegar.
@@ -10,9 +10,7 @@ const base = process.env.BASE_PATH || undefined;
 
 export default defineConfig({
   output: 'static',
-  adapter: node({
-    mode: 'standalone',
-  }),
+  adapter: vercel(),
   site,
   base,
   markdown: {
