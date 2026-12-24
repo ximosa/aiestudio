@@ -53,7 +53,7 @@ Saber teoría sirve de poco si no la integras en un flujo real. Esta clase de ci
 
 1. **Asegura un punto limpio en Git** antes de abrir el agente.
 2. **Revisa o crea el archivo de contexto (`AGENTS.md`)** con stack, estructura y comandos reales de prueba.
-3. **Redacta el encargo desde el [Creador de prompts](/creador-prompts)** usando el formato *Código para agente IA*: define rutas permitidas, qué NO tocar y 3 criterios de aceptación.
+3. **Redacta el encargo con estructura de agente de código**: define rutas permitidas, qué NO tocar y 3 criterios de aceptación.
 4. **Pide un plan breve antes de editar** y apruébalo si mantiene el cambio mínimo.
 5. **Verifica con pruebas reales** (`lint`, `test`, `build`), inspecciona el `git diff` completo y comprueba la pantalla en móvil y escritorio.
 

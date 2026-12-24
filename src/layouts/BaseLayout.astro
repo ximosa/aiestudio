@@ -6,6 +6,7 @@ interface Props {
   description: string;
   canonicalPath?: string;
   ogType?: 'website' | 'article';
+  noIndex?: boolean;
 }
 
 const {
@@ -13,6 +14,7 @@ const {
   description,
   canonicalPath,
   ogType = 'website',
+  noIndex = false,
 } = Astro.props;
 
 const resolvedPath = canonicalPath ?? Astro.url.pathname;
@@ -23,7 +25,6 @@ const canonicalUrl = Astro.site
 const pageTitle = title.includes('Manual de IA') ? title : `${title} | Manual de IA`;
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isClases = currentPath === '/clases' || currentPath.startsWith('/clases/');
-const isCreador = currentPath === '/creador-prompts';
 const isGlosario = currentPath === '/glosario';
 ---
 
@@ -39,6 +40,7 @@ const isGlosario = currentPath === '/glosario';
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:locale" content="es_ES" />
     <meta property="og:type" content={ogType} />
@@ -90,15 +92,6 @@ const isGlosario = currentPath === '/glosario';
             Clases
           </a>
           <a
-            href="/creador-prompts"
-            aria-current={isCreador ? 'page' : undefined}
-            class={`whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-ink hover:underline ${
-              isCreador ? 'text-ink underline' : 'text-ink-muted'
-            }`}
-          >
-            Creador de prompts
-          </a>
-          <a
             href="/glosario"
             aria-current={isGlosario ? 'page' : undefined}
             class={`whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-ink hover:underline ${
@@ -117,10 +110,10 @@ const isGlosario = currentPath === '/glosario';
             Clases
           </a>
           <a
-            href="/creador-prompts"
+            href="/glosario"
             class="md:hidden text-sm font-medium text-ink-secondary whitespace-nowrap shrink-0 hover:text-ink"
           >
-            Creador
+            Glosario
           </a>
           <a
             href="/clases/fundamentos-y-limites"
@@ -150,8 +143,17 @@ const isGlosario = currentPath === '/glosario';
           <a href="/" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Inicio</a>
           <a href="/clases" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Índice de clases</a>
           <a href="/glosario" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Glosario</a>
-          <a href="/creador-prompts" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Creador de prompts</a>
           <a href="/clases/fundamentos-y-limites" class="hover:text-ink hover:underline underline-offset-4 whitespace-nowrap">Clase 01</a>
+          <a
+            href="/creador-prompts"
+            rel="nofollow"
+            aria-label="Utilidad interna"
+            class="inline-flex h-7 w-7 items-center justify-center rounded text-ink-muted/45 transition-colors hover:text-ink-secondary"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M3 4.5 6.5 8 3 11.5M8.5 11.5H13" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
         </nav>
       </div>
     </footer>

@@ -83,4 +83,4 @@ Nunca cierres una tarea porque el agente diga «todo funciona». Pide la salida 
 - **Aceptar dependencias innecesarias**: pregunta siempre si la funcionalidad puede resolverse con lo que ya está instalado antes de añadir un paquete nuevo.
 - **Confiar en claves o datos sensibles**: nunca pegues `.env`, tokens ni credenciales reales dentro del prompt.
 
-> Puedes generar encargos estructurados como este en segundos desde el [Creador de prompts](/creador-prompts) seleccionando el formato **Código para agente IA**.
+> Puedes reutilizar esta misma estructura como plantilla fija cada vez que delegues una tarea de código a un agente de programación.
